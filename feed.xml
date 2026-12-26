@@ -6,7 +6,7 @@
     <description>Welcome to czf&#39;s blog</description>
     <language>zh-cn</language>
     <generator>Gridea Pro</generator>
-    <lastBuildDate>Sat, 26 Dec 2026 14:08:19 +0000</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 14:08:19 +0800</lastBuildDate>
     <atom:link href="https://kenan-work.github.io/feed.xml" rel="self" type="application/rss+xml"></atom:link>
     <item>
       <title>念念不忘，必有回响 —— Gridea Pro，我们回来了</title>
@@ -21,7 +21,7 @@
       <title>社交新闻推荐系统综合设计实验步骤</title>
       <link>https://kenan-work.github.io/post/she-jiao-xin-wen-tui-jian-xi-tong-zong-he-she-ji-shi-yan-bu-zou/</link>
       <guid isPermaLink="true">https://kenan-work.github.io/post/she-jiao-xin-wen-tui-jian-xi-tong-zong-he-she-ji-shi-yan-bu-zou/</guid>
-      <pubDate>Sat, 26 Dec 2026 14:08:19 +0000</pubDate>
+      <pubDate>Sat, 26 Dec 2026 14:08:19 +0800</pubDate>
       <description><![CDATA[<h3 id="实验环境">实验环境：</h3>
 <ol>
 <li><!-- raw HTML omitted -->ubuntu-16.04<!-- raw HTML omitted --></li>
