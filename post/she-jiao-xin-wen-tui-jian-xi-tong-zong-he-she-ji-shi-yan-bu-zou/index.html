@@ -250,7 +250,7 @@
     
 <meta name="description" content="实验环境： ubuntu-16.04 Python3.5 &amp;lt;span style=“color: #333333; font-size: 10.5pt”&amp;hellip;">
 <link rel="canonical" href="https://kenan-work.github.io/post/she-jiao-xin-wen-tui-jian-xi-tong-zong-he-she-ji-shi-yan-bu-zou/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"社交新闻推荐系统综合设计实验步骤","url":"https://kenan-work.github.io/post/she-jiao-xin-wen-tui-jian-xi-tong-zong-he-she-ji-shi-yan-bu-zou/","description":"实验环境： ubuntu-16.04 Python3.5 \u0026lt;span style=“color: #333333; font-size: 10.5pt”\u0026hellip;","datePublished":"2026-12-26T14:08:19+08:00","dateModified":"2026-12-26T14:08:19+08:00","author":{"@type":"Person","name":"czf","url":"https://kenan-work.github.io/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://kenan-work.github.io/images/avatar.png"},"name":"czf's blog"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"社交新闻推荐系统综合设计实验步骤","url":"https://kenan-work.github.io/post/she-jiao-xin-wen-tui-jian-xi-tong-zong-he-she-ji-shi-yan-bu-zou/","description":"实验环境： ubuntu-16.04 Python3.5 \u0026lt;span style=“color: #333333; font-size: 10.5pt”\u0026hellip;","datePublished":"2026-12-26T14:08:19+08:00","dateModified":"2026-12-28T13:47:38+08:00","author":{"@type":"Person","name":"czf","url":"https://kenan-work.github.io/"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://kenan-work.github.io/images/avatar.png"},"name":"czf's blog"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","item":"https://kenan-work.github.io","name":"czf's blog","position":1},{"@type":"ListItem","item":"https://kenan-work.github.io/post/she-jiao-xin-wen-tui-jian-xi-tong-zong-he-she-ji-shi-yan-bu-zou/","name":"社交新闻推荐系统综合设计实验步骤","position":2}]}</script>
 <meta property="og:title" content="社交新闻推荐系统综合设计实验步骤">
 <meta property="og:description" content="实验环境： ubuntu-16.04 Python3.5 &amp;lt;span style=“color: #333333; font-size: 10.5pt”&amp;hellip;">
@@ -361,7 +361,7 @@
     <div class="mod-post__meta">
         <time datetime="2026年12月26日">
             2026年12月26日
-        </time> • 56 分钟阅读 •
+        </time> • 52 分钟阅读 •
         
         
          </div>
@@ -416,7 +416,7 @@ use simple;
 <pre><code>select * from recommendations;  
 </code></pre>
 <ul>
-<li><span style="color: #333333; font-size: 10.5pt">查看users用户表（pre_list值表示用户还没有偏爱的关键字）</span></li>
+<li><span style="color: #333333; font-size: 10.5pt">查看users用户表（pre\_list值表示用户还没有偏爱的关键字）</span></li>
 </ul>
 <pre><code>select * from users;
 </code></pre>
@@ -429,195 +429,189 @@ use simple;
 ./pycharm.sh
 </code></pre>
 <ul>
-<li><span style="color: #333333; font-size: 10.5pt">创建recommendation新项目-&gt;选中System Interpreter的解释器-&gt;把/data/News_<a href="http://Recommenda%E7%9B%AE%E5%BD%95%E4%B8%8B%E7%9A%84dbconfig.properties">Recommenda目录下的dbconfig.properties</a>、stopwords.txt和user_dict.txt三个文件放到recommendation目录下-&gt;新建<mark style="background-color: #FFFF00">property</mark>的python文件</span></li>
+<li><span style="color: #333333; font-size: 10.5pt">创建recommendation新项目-&gt;选中System Interpreter的解释器-&gt;把/data/News\_[Recommenda目录下的dbconfig.properties](http://Recommenda目录下的dbconfig.properties)、stopwords.txt和user\_dict.txt三个文件放到recommendation目录下-&gt;新建<mark style="background-color: #ffff00">property</mark>的python文件</span></li>
 </ul>
-<pre><code class="language-python">1.#! python
-2.# -*- coding:utf-8 -*-
-3.
-4.# 类名称
-5.class Properties:
-6.#构造方法（自定义类中发放必须带self参数）
-7.    def __init__(self, file_name):
-8.#把构造方法中的file_name参数赋值给类中的file_name变量
-9.        self.file_name = file_name
-10.#把赋值给类中的properties变量为空字典
-11.        self.properties = {}
-12.#加入异常处理try语句
-13.        try:
-14.#使用open内置函数读取文件中的数据
-15.            fopen = open(self.file_name, 'r')
-16.#按行循环遍历文件
-17.            for line in fopen:
-18.#去掉行中的前后空格
-19.                line = line.strip()
-20.#把不以#开头的并含有=的行按=分割并把值赋给self.properties类变量
-21.                if line.find('=') &gt; 0 and not line.startswith('#'):
-22.                    strs = line.split('=')
-23.                    self.properties[strs[0].strip()] = strs[1].strip()
-24.        except Exception as e:
-25.             raise e
-26.#没有异常则正常关闭IO
-27.        else:
-28.            fopen.close()
-29.#判断self.properties是否含有key
-30.    def has_key(self, key):
-31.        flag = True
-32.        if key not in self.properties:
-33.            flag = False
-34.        return flag
-35.#如果key存在于self.properties字典中则返回可以对应的值，否则返回空
-36.    def get(self, key, default_value=''):
-37.        if key in self.properties:
-38.            return self.properties[key]
-39.        return default_value
-40.#key对应的键赋值为value
-41.
-42.    def put(self, key, value):
-43.        self.properties[key] = value
-44.
-45.
-46.# properties配置文件解析
-47.def parse(file_name):
-48.#返回Property类
-49.    return Properties(file_name)
+<pre><code class="language-python">#! python
+# -*- coding:utf-8 -*-
+
+# 类名称
+class Properties:
+#构造方法（自定义类中发放必须带self参数）
+    def __init__(self, file_name):
+#把构造方法中的file_name参数赋值给类中的file_name变量
+        self.file_name = file_name
+#把赋值给类中的properties变量为空字典
+        self.properties = {}
+#加入异常处理try语句
+        try:
+#使用open内置函数读取文件中的数据
+            fopen = open(self.file_name, 'r')
+#按行循环遍历文件
+            for line in fopen:
+#去掉行中的前后空格
+                line = line.strip()
+#把不以#开头的并含有=的行按=分割并把值赋给self.properties类变量
+                if line.find('=') &gt; 0 and not line.startswith('#'):
+                    strs = line.split('=')
+                    self.properties[strs[0].strip()] = strs[1].strip()
+        except Exception as e:
+             raise e
+#没有异常则正常关闭IO
+        else:
+            fopen.close()
+#判断self.properties是否含有key
+    def has_key(self, key):
+        flag = True
+        if key not in self.properties:
+            flag = False
+        return flag
+#如果key存在于self.properties字典中则返回可以对应的值，否则返回空
+    def get(self, key, default_value=''):
+        if key in self.properties:
+            return self.properties[key]
+        return default_value
+#key对应的键赋值为value
+
+    def put(self, key, value):
+        self.properties[key] = value
+
+# properties配置文件解析
+def parse(file_name):
+#返回Property类
+    return Properties(file_name)
 </code></pre>
 <ul>
 <li><span style="color: #333333; font-size: 10.5pt">新建test的Python Package</span></li>
-<li><span style="color: #333333; font-size: 10.5pt">新建<mark style="background-color: #FFFF00">db_utils</mark>的python文件(增删改查)</span></li>
+<li><span style="color: #333333; font-size: 10.5pt">新建<mark style="background-color: #ffff00">db\_utils</mark>的python文件(增删改查)</span></li>
 </ul>
-<pre><code>1.#! python
-2.# -*- coding:utf-8 -*-
-3.#导入所需模块
-4.import pymysql
-5.import property as pt
-6.import pandas as pd
-7.import datetime
-8.
-9.
-10.# 加载数据库的配置信息
-11.def load_db_conf(filepath):
-12.#调用pt模块中的parse方法
-13.    props = pt.parse(filepath)
-14.#返回值为property类型
-15.    return props
-16.
-17.
-18.# 根据传入的sql查询数据
-19.def read_from_mysql(sqlStr):
-20.#调用本模块中的load_db_conf方法
-21.    property_conf = load_db_conf('dbconfig.properties')
-22.#获取key为host的value值并赋值给host变量
-23.    host = property_conf.get('host')
-24.#获取key为user的value值并赋值给user变量
-25.    user = property_conf.get('user')
-26.#获取key为password的value值并赋值给password变量
-27.    password = property_conf.get('password')
-28.#获取key为dbname的value值并赋值给db_name变量
-29.    db_name = property_conf.get('dbname')
-30.#使用pymysql模块的Connect方法进行数据库连接
-31.    connect = pymysql.Connect(host=host, port=3306, user=user, passwd=password, db=db_name)
-32.#使用传入的sql语句进行查询操作
-33.    result_df = pd.read_sql(sql=sqlStr, con=connect)
-34.#关闭连接
-35.    connect.close()
-36.#返回dataframe类型数据
-37.    return result_df
-38.
-39.
-40.# 根据传入的sql对数据进行写入和更新操作
-41.def update_to_mysql(sqls):
-42.#判断传入的sqls是否为空，若为空，该方法直接返回空
-43.    if len(sqls) == 0:
-44.        return
-45.#调用本模块中的load_db_conf方法
-46.    property_conf = load_db_conf('dbconfig.properties')
-47.#获取key为host的value值并赋值给host变量
-48.    host = property_conf.get('host')
-49.#获取key为user的value值并赋值给user变量
-50.    user = property_conf.get('user')
-51.#获取key为password的value值并赋值给password变量
-52.    password = property_conf.get('password')
-53.#获取key为dbname的value值并赋值给db_name变量
-54.    db_name = property_conf.get('dbname')
-55.#使用pymysql模块的Connect方法进行数据库连接
-56.    connect = pymysql.Connect(host=host, port=3306, user=user, passwd=password, db=db_name)
-57.#调用游标对sql语句进行操作
-58.    cur = connect.cursor()
-59.#循环遍历传入的sql语句
-60.    for sql in sqls:
-61.#执行sql语句
-62.        cur.execute(query=sql)
-63.#提交连接
-64.    connect.commit()
-65.#关闭游标
-66.    cur.close()
-67.#关闭连接
-68.    connect.close()
-69.
-70.
-71.# 更新用户浏览历史记录
-72.def update_history():
-73.#调用本模块中的load_db_conf方法
-74.    property_conf = load_db_conf('dbconfig.properties')
-75.#获取key为host的value值并赋值给host变量
-76.    host = property_conf.get('host')
-77.#获取key为user的value值并赋值给user变量
-78.    user = property_conf.get('user')
-79.#获取key为password的value值并赋值给password变量
-80.    password = property_conf.get('password')
-81.#获取key为dbname的value值并赋值给db_name变量
-82.    db_name = property_conf.get('dbname')
-83.#使用pymysql模块的Connect方法进行数据库连接
-84.    connect = pymysql.Connect(host=host, port=3306, user=user, passwd=password, db=db_name)
-85.#调用游标对sql语句进行操作
-86.    cur = connect.cursor()
-87.#获取当前时间
-88.    now = datetime.datetime.now()
-89.#修改时间为字符串格式
-90.    now_str = now.strftime('%Y-%m-%d %H:%M:%S')
-91.#更新newslogs表的sql语句
-92.    update_history_log_sql = 'update newslogs set view_time='{0}''.format(now_str)
-93.#调用游标对象进行操作
-94.    cur.execute(update_history_log_sql)
-95.#提交连接
-96.    connect.commit()
-97.#关闭游标
-98.    cur.close()
-99.#关闭连接
-100.    connect.close()
+<pre><code>#! python
+# -*- coding:utf-8 -*-
+#导入所需模块
+import pymysql
+import property as pt
+import pandas as pd
+import datetime
+
+# 加载数据库的配置信息
+def load_db_conf(filepath):
+#调用pt模块中的parse方法
+    props = pt.parse(filepath)
+#返回值为property类型
+    return props
+
+# 根据传入的sql查询数据
+def read_from_mysql(sqlStr):
+#调用本模块中的load_db_conf方法
+    property_conf = load_db_conf('dbconfig.properties')
+#获取key为host的value值并赋值给host变量
+    host = property_conf.get('host')
+#获取key为user的value值并赋值给user变量
+    user = property_conf.get('user')
+#获取key为password的value值并赋值给password变量
+    password = property_conf.get('password')
+#获取key为dbname的value值并赋值给db_name变量
+    db_name = property_conf.get('dbname')
+#使用pymysql模块的Connect方法进行数据库连接
+    connect = pymysql.Connect(host=host, port=3306, user=user, passwd=password, db=db_name)
+#使用传入的sql语句进行查询操作
+    result_df = pd.read_sql(sql=sqlStr, con=connect)
+#关闭连接
+    connect.close()
+#返回dataframe类型数据
+    return result_df
+
+# 根据传入的sql对数据进行写入和更新操作
+def update_to_mysql(sqls):
+#判断传入的sqls是否为空，若为空，该方法直接返回空
+    if len(sqls) == 0:
+        return
+#调用本模块中的load_db_conf方法
+    property_conf = load_db_conf('dbconfig.properties')
+#获取key为host的value值并赋值给host变量
+    host = property_conf.get('host')
+#获取key为user的value值并赋值给user变量
+    user = property_conf.get('user')
+#获取key为password的value值并赋值给password变量
+    password = property_conf.get('password')
+#获取key为dbname的value值并赋值给db_name变量
+    db_name = property_conf.get('dbname')
+#使用pymysql模块的Connect方法进行数据库连接
+    connect = pymysql.Connect(host=host, port=3306, user=user, passwd=password, db=db_name)
+#调用游标对sql语句进行操作
+    cur = connect.cursor()
+#循环遍历传入的sql语句
+    for sql in sqls:
+#执行sql语句
+        cur.execute(query=sql)
+#提交连接
+    connect.commit()
+#关闭游标
+    cur.close()
+#关闭连接
+    connect.close()
+
+# 更新用户浏览历史记录
+def update_history():
+#调用本模块中的load_db_conf方法
+    property_conf = load_db_conf('dbconfig.properties')
+#获取key为host的value值并赋值给host变量
+    host = property_conf.get('host')
+#获取key为user的value值并赋值给user变量
+    user = property_conf.get('user')
+#获取key为password的value值并赋值给password变量
+    password = property_conf.get('password')
+#获取key为dbname的value值并赋值给db_name变量
+    db_name = property_conf.get('dbname')
+#使用pymysql模块的Connect方法进行数据库连接
+    connect = pymysql.Connect(host=host, port=3306, user=user, passwd=password, db=db_name)
+#调用游标对sql语句进行操作
+    cur = connect.cursor()
+#获取当前时间
+    now = datetime.datetime.now()
+#修改时间为字符串格式
+    now_str = now.strftime('%Y-%m-%d %H:%M:%S')
+#更新newslogs表的sql语句
+    update_history_log_sql = 'update newslogs set view_time='{0}''.format(now_str)
+#调用游标对象进行操作
+    cur.execute(update_history_log_sql)
+#提交连接
+    connect.commit()
+#关闭游标
+    cur.close()
+#关闭连接
+    connect.close()
 </code></pre>
 <ul>
-<li><span style="color: #333333; font-size: 10.5pt">新建<mark style="background-color: #FFFF00">properties_test</mark>的python文件(测试load_db_conf方法的可用)</span></li>
+<li><span style="color: #333333; font-size: 10.5pt">新建<mark style="background-color: #ffff00">properties\_test</mark>的python文件(测试load\_db\_conf方法的可用)</span></li>
 </ul>
-<pre><code>1.#! python3
-2.# -*- coding:utf-8 -*-
-3.
-4.
-5.import db_utils as dbu
-6.
-7.
-8.if __name__ == '__main__':
-9.    new_sqlstr = 'select id,url from news limit 10'
-10.    result_df = dbu.read_from_mysql(new_sqlstr)
-11.    print(result_df)
+<pre><code>#! python3
+# -*- coding:utf-8 -*-
+
+import db_utils as dbu
+
+if __name__ == '__main__':
+    property_conf = dbu.load_db_conf('../dbconfig.properties')
+    host = property_conf.get('host')
+    user = property_conf.get('user')
+    password = property_conf.get('password')
+    db_name = property_conf.get('dbname')
+    print(host,user,password,db_name)
 </code></pre>
-<p><span style="color: #F5222D">结果：</span><span style="color: #999999; font-size: 10.5pt">localhost root</span> <span style="color: #006666; font-size: 10.5pt">123456</span> <span style="color: #999999; font-size: 10.5pt">simple</span></p>
+<p><span style="color: #f5222d">结果：</span><span style="color: #999999; font-size: 10.5pt">localhost root</span> <span style="color: #006666; font-size: 10.5pt">123456</span> <span style="color: #999999; font-size: 10.5pt">simple</span></p>
 <ul>
-<li><span style="color: #333333; font-size: 10.5pt">新建<mark style="background-color: #FFFF00">read_mtest</mark>的python文件（测试read_from_mysql可用）</span></li>
+<li><span style="color: #333333; font-size: 10.5pt">新建<mark style="background-color: #ffff00">read\_mtest</mark>的python文件（测试read\_from\_mysql可用）</span></li>
 </ul>
-<pre><code>1.#! python3
-2.# -*- coding:utf-8 -*-
-3.
-4.
-5.import db_utils as dbu
-6.
-7.
-8.if __name__ == '__main__':
-9.    new_sqlstr = 'select id,url from news limit 10'
-10.    result_df = dbu.read_from_mysql(new_sqlstr)
-11.    print(result_df)
+<pre><code>#! python3
+# -*- coding:utf-8 -*-
+
+import db_utils as dbu
+
+if __name__ == '__main__':
+    new_sqlstr = 'select id,url from news limit 10'
+    result_df = dbu.read_from_mysql(new_sqlstr)
+    print(result_df)
 </code></pre>
-<p><span style="color: #F5222D">结果：</span></p>
+<p><span style="color: #f5222d">结果：</span></p>
 <p><span style="color: #999999; font-size: 10.5pt">id     url</span></p>
 <div style="text-align: justify">
 <p><span style="color: #006666; font-size: 10.5pt">0</span>  <span style="color: #006666; font-size: 10.5pt">27</span>  <a href="http://news.163.com/17/1211/08/D5C2FSTS000189F"><span style="color: #999999; font-size: 10.5pt">http</span><span style="color: #666600; font-size: 10.5pt">://</span><span style="color: #999999; font-size: 10.5pt">news</span><span style="color: #666600; font-size: 10.5pt">.</span><span style="color: #006666; font-size: 10.5pt">163.com</span><span style="color: #666600; font-size: 10.5pt">/</span><span style="color: #006666; font-size: 10.5pt">17</span><span style="color: #666600; font-size: 10.5pt">/</span><span style="color: #006666; font-size: 10.5pt">1211</span><span style="color: #666600; font-size: 10.5pt">/</span><span style="color: #006666; font-size: 10.5pt">08</span><span style="color: #666600; font-size: 10.5pt">/</span><span style="color: #999999; font-size: 10.5pt">D5C2FSTS000189F</span></a><span style="color: #666600; font-size: 10.5pt">&hellip;</span></p>
@@ -630,29 +624,28 @@ use simple;
 <div style="text-align: justify">
 </li>
 </ul>
-<p><span style="color: #333333; font-size: 10.5pt">新建<mark style="background-color: #FFFF00">update_mtest</mark>的python文件（测试update_to_mysql方法和update_history方法）</span></p>
+<p><span style="color: #333333; font-size: 10.5pt">新建<mark style="background-color: #ffff00">update\_mtest</mark>的python文件（测试update\_to\_mysql方法和update\_history方法）</span></p>
 </div>
-<pre><code>1.#! python3
-2.# -*- coding:utf-8 -*-
-3.
-4.
-5.import db_utils as dbu
-6.import  datetime
-7.import json
-8.
-9.if __name__ == '__main__':
-10.    now = datetime.datetime.now()
-11.    now_str = now.strftime('%Y-%m-%d %H:%M:%S')
-12.    prelist = {'1': {}, '2': {}, '3': {}, '4': {}, '5': {}, '6': {}, '7': {}, '8': {}, '9': {},'10': {}, '11': {}, '12': {}, '13': {}, '14': {}, '15': {}, '16': {}, '17': {}}
-13.    '{'1':{}}'
-14.    sqllist = ['insert into users(id,pref_list,latest_log_time,name) values(10,'{1}','{0}','june')'.format(now_str,json.dumps(prelist))]
-15.    print(sqllist)
-16.    # print(json.dumps(prelist))
-17.    dbu.update_to_mysql(sqllist)
-18.    dbu.update_history()
+<pre><code>#! python3
+# -*- coding:utf-8 -*-
+
+import db_utils as dbu
+import  datetime
+import json
+
+if __name__ == '__main__':
+    now = datetime.datetime.now()
+    now_str = now.strftime('%Y-%m-%d %H:%M:%S')
+    prelist = {'1': {}, '2': {}, '3': {}, '4': {}, '5': {}, '6': {}, '7': {}, '8': {}, '9': {},'10': {}, '11': {}, '12': {}, '13': {}, '14': {}, '15': {}, '16': {}, '17': {}}
+    '{'1':{}}'
+    sqllist = ['insert into users(id,pref_list,latest_log_time,name) values(10,'{1}','{0}','june')'.format(now_str,json.dumps(prelist))]
+    print(sqllist)
+    # print(json.dumps(prelist))
+    dbu.update_to_mysql(sqllist)
+    dbu.update_history()
 </code></pre>
 <ul>
-<li><span style="color: #333333; font-size: 10.5pt">运行update_mtest-&gt;验证</span></li>
+<li><span style="color: #333333; font-size: 10.5pt">运行update\_mtest-&gt;验证</span></li>
 </ul>
 <pre><code class="language-bash">use simple;
 select * from users limit 7,1;
@@ -660,386 +653,374 @@ select * from newslogs;
 
 </code></pre>
 <ul>
-<li><span style="color: #333333; font-size: 10.5pt">新建keywords_utils的python文件</span></li>
+<li><span style="color: #333333; font-size: 10.5pt">新建keywords\_utils的python文件</span></li>
 </ul>
-<pre><code>1.#! python
-2.# -*- coding:utf-8 -*-
-3.#导入所需模块，jieba和jieba.analyse模块用于中文分词处理，re模块用于正则表达式，numpy和pandas进行数据操作，json模块用于处理json表达式
-4.import jieba
-5.import jieba.analyse
-6.import re
-7.import numpy as np
-8.import pandas as pd
-9.import json
-10.
-11.
-12.# 抽取新闻关键词
-13.def extract_keywords(newstr):
-14.# 将newstr参数转换成字符串
-15.    newstr = str(newstr)
-16.#如果newstr去除前后空格后为空，则返回空值
-17.    if newstr.strip() == '':
-18.        return ''
-19.#使用pandas模块的read_csv函数读取存放停用词的stopwords.txt文件，按回车键分割，停用词列字段命名为stopword，并使用tolist方法将停用词列转换成列表数据
-20.    stopwords = pd.read_csv('stopwords.txt', sep='\r', encoding='UTF-8', quoting=3, names=['stopword']).values.tolist()
-21.#使用numpy模块再将stopwords转为ndarray数据并进行flatten数据转换，最终转为列表数据
-22.    stopwords = np.array(stopwords).flatten().tolist()
-23.#使用jieba模块加载文件，文件中的字符串在进行分词时不进行分割
-24.    jieba.load_userdict('user_dict.txt')
-25.#使用jieba的lcut方法对新闻数据进行切割
-26.    new_words = jieba.lcut(newstr.strip(), cut_all=False)
-27.#定义一个列表类型
-28.    clean_word = []
-29.#遍历分割出的单词
-30.    for word in new_words:
-31.#去除单词前后空格
-32.        word = word.strip()
-33.#匹配开始部位数字的单词
-34.        match = re.match(r'\D', word)
-35.#把不在stopwords中或满足匹配条件的单词追加到列表类型变量clean_word中
-36.        if word not in stopwords and match:
-37.#追加单词
-38.            clean_word.append(word)
-39.#将clean_word中的单词都无缝连接到一起
-40.    filtered_new = ''.join(clean_word)
-41.#调用jieba.analyse.tfidf.TFIDF instance的extract_tags方法，使用TF_IDF算法实现关键字与其权重系数的提取，key_words为数据格式为(word, weight)的list列表
-42.    key_words = jieba.analyse.extract_tags(sentence=filtered_new, topK=10, withWeight=True)
-43.#使用dict内置函数将key_words列表转换为字典类型数据格式
-44.    key_words = dict(key_words)
-45.#循环key_words字典中的key，由于对应的value值偏小故乘以10后取小数点后2位数以方便处理
-46.    for k in key_words.keys():
-47.        key_words[k] = round(key_words[k] * 10, 2)
-48.#函数返回json字符串格式的字典数据
-49.    return json.dumps(key_words, ensure_ascii=False)
-50.
-51.
-52.# 用户喜爱的关键词衰减
-53.def attenuate_keywords(keywords):
-54.#加载json格式关键字到字典变量中
-55.    keywords_dict: dict = json.loads(keywords)
-56.#获取字典类型的关键字的所有key
-57.    keys = keywords_dict.keys()
-58.#循环key
-59.    for key in keys:
-60.#获取key模块对应的value
-61.        model_dict: dict = keywords_dict[key]
-62.#判断字典类型model_dict变量是否为空，若不为空则继续执行代码
-63.        if model_dict != {}:
-64.#把关键字word组合成list列表存放至model_keys变量中
-65.            model_keys = list(model_dict.keys())
-66.#循环model_keys
-67.            for model_key in model_keys:
-68.#把每个关键字word的权重乘以经验值0.7取小数点后2位数进行衰减计算，
-69.                value = round(model_dict[model_key] * 0.7, 2)
-70.#当权重小于1时，删除该关键字对应的键值对
-71.                if value &lt; 1:
-72.                    del model_dict[model_key]
-73.#当不小于1时，把计算的权重值赋给该关键字的value
-74.                else:
-75.                    model_dict[model_key] = value
-76.#函数返回json字符串格式的字典数据
-77.    return json.dumps(keywords_dict, ensure_ascii=False)
-78.
-79.
-80.
-81.
-82.# 字典合并
-83.def merge_dict(dict1: dict, dict2: dict):
-84.#如果新存放关键字的dict1和之前存放关键字的dict2都为空，则返回dict2
-85.    if dict1 == {} and dict2 == {}:
-86.        return dict2
-87.#如果新存放关键字的dict1为空，之前存放关键字的dict2不为空，则返回dict2
-88.    elif dict1 == {} and dict2 != {}:
-89.        return dict2
-90.#如果新存放关键字的dict1不为空，之前存放关键字的dict2为空，则把dict1中的数据存放到dict2中，并返回dict2
-91.    elif dict1 != {} and dict2 == {}:
-92.        for k, v in dict1.items():
-93.            dict2[k] = v
-94.        return dict2
-95.#如果新存放关键字的dict1和之前存放关键字的dict2都不为空，并且如果dict1和dict2中存在相同的关键字，则把关键字相同的权重value值相加并存到dict2相应的key中；如果关键字不相同，则把dict1中的键值对存放到dict2中；最终返回dict2，即为合并后的用户偏好关键字
-96.    elif dict1 != {} and dict2 != {}:
-97.        for k, v in dict1.items():
-98.            if k in dict2:
-99.                dict2[k] = round(dict2[k] + v, 2)
-100.            else:
-101.                dict2[k] = v
-102.        return dict2
-103.
-104.
-105.# 用户偏好关键字合并
-106.def merge_keywords(user_pref_df: pd.DataFrame, history_df: pd.DataFrame):
-107.#定义一个字典类型变量
-108.    new_user_pref = {}
-109.#对函数中传进来的第二个参数类型为DataFrame的变量进行循环
-110.    for index, row in history_df.iterrows():
-111.#获取字段为user_id的列上数据
-112.        user_id = row['user_id']
-113.#将字段为module_id的列数据转换为字符串
-114.        module_id = str(row['module_id'])
-115.#加载字段为keywords的列的json格式数据
-116.        keywords = json.loads(row['keywords'])
-117.#判断new_user_pref中中是否存在key为user_id的键值对，若存在则继续执行if中代码，否则执行else中代码，这里首次执行该函数new_user_pref为空值，故需执行else中代码
-118.        if user_id in new_user_pref:
-119.#将key为user_id的value值赋值给user_keys_dict
-120.            user_keys_dict = new_user_pref.get(user_id)
-121.#如果user_keys_dict中不存在key为module_id的键，则将module_id存至user_keys_dict中为键，对应的值为keywords
-122.            if module_id not in user_keys_dict:
-123.                user_keys_dict[module_id] = keywords
-124.#如果user_keys_dict中存在key为module_id的键，则执行else
-125.            else:
-126.#将user_keys_dict中key为module_id的键的value值赋值给字典类型变量model_dict
-127.                model_dict = user_keys_dict.get(module_id)
-128.#循环keywords，并在for循环中进行判断
-129.                for k, v in keywords.items():
-130.#如果k（k即为word关键字）已存在于model_dict中，只需把对应的权重v加到model_dict中key对应的value值上表示这个关键字的重要性（value越高越重要）
-131.                    if k in model_dict:
-132.                        model_dict[k] = round(model_dict[k] + v, 2)
-133.#如果k（k即为word关键字）不存在于model_dict中，则把v值赋值给model_dict[k]表示新加入的关键字
-134.                    else:
-135.                        model_dict[k] = v
-136.#不满足if中条件后执行else
-137.        else:
-138.#定义字典类型变量
-139.            user_keywords_model = {'1': {}, '2': {}, '3': {}, '4': {}, '5': {}, '6': {}, '7': {}, '8': {}, '9': {},
-140.                                   '10': {}, '11': {}, '12': {}, '13': {}, '14': {}, '15': {}, '16': {}, '17': {}}
-141.# user_keys_dict_copy =keywords_model
-142.#给字典类型new_user_pref的key赋值为user_id,对应的value赋值为user_keywords_model
-143.            new_user_pref[user_id] = user_keywords_model
-144.#keywords赋值给user_keywords_model中对应的module_id
-145.            user_keywords_model[module_id] = keywords
-146.#循环已有用户的偏好
-147.    for index, row in user_pref_df.iterrows():
-148.#将用户id赋值给user_id
-149.        user_id = row['id']
-150.#将用户偏好pref_list赋值给user_pref_dict
-151.        user_pref_dict = row['pref_list']
-152.#将新用户的id即new_user_pref.keys()的值赋值给all_user_id
-153.        all_user_id = new_user_pref.keys()
-154.#判断新用户中是否存在之前就有偏好的用户
-155.        if user_id in all_user_id:
-156.#若存在，则把用户的新偏好赋值给user_new_pref_dict
-157.            user_new_pref_dict = new_user_pref[user_id]
-158.#循环用户偏好
-159.            for k, v in user_pref_dict.items():
-160.#把与用户之前相同模块(即k)的value赋值给new_v
-161.                new_v = user_new_pref_dict[k]
-162.#新关键字与之前关键字合并
-163.                merge_dict(new_v, v)
+<pre><code>#! python
+# -*- coding:utf-8 -*-
+#导入所需模块，jieba和jieba.analyse模块用于中文分词处理，re模块用于正则表达式，numpy和pandas进行数据操作，json模块用于处理json表达式
+import jieba
+import jieba.analyse
+import re
+import numpy as np
+import pandas as pd
+import json
+
+# 抽取新闻关键词
+def extract_keywords(newstr):
+# 将newstr参数转换成字符串
+    newstr = str(newstr)
+#如果newstr去除前后空格后为空，则返回空值
+    if newstr.strip() == '':
+        return ''
+#使用pandas模块的read_csv函数读取存放停用词的stopwords.txt文件，按回车键分割，停用词列字段命名为stopword，并使用tolist方法将停用词列转换成列表数据
+    stopwords = pd.read_csv('stopwords.txt', sep='\r', encoding='UTF-8', quoting=3, names=['stopword']).values.tolist()
+#使用numpy模块再将stopwords转为ndarray数据并进行flatten数据转换，最终转为列表数据
+    stopwords = np.array(stopwords).flatten().tolist()
+#使用jieba模块加载文件，文件中的字符串在进行分词时不进行分割
+    jieba.load_userdict('user_dict.txt')
+#使用jieba的lcut方法对新闻数据进行切割
+    new_words = jieba.lcut(newstr.strip(), cut_all=False)
+#定义一个列表类型
+    clean_word = []
+#遍历分割出的单词
+    for word in new_words:
+#去除单词前后空格
+        word = word.strip()
+#匹配开始部位数字的单词
+        match = re.match(r'\D', word)
+#把不在stopwords中或满足匹配条件的单词追加到列表类型变量clean_word中
+        if word not in stopwords and match:
+#追加单词
+            clean_word.append(word)
+#将clean_word中的单词都无缝连接到一起
+    filtered_new = ''.join(clean_word)
+#调用jieba.analyse.tfidf.TFIDF instance的extract_tags方法，使用TF_IDF算法实现关键字与其权重系数的提取，key_words为数据格式为(word, weight)的list列表
+    key_words = jieba.analyse.extract_tags(sentence=filtered_new, topK=10, withWeight=True)
+#使用dict内置函数将key_words列表转换为字典类型数据格式
+    key_words = dict(key_words)
+#循环key_words字典中的key，由于对应的value值偏小故乘以10后取小数点后2位数以方便处理
+    for k in key_words.keys():
+        key_words[k] = round(key_words[k] * 10, 2)
+#函数返回json字符串格式的字典数据
+    return json.dumps(key_words, ensure_ascii=False)
+
+# 用户喜爱的关键词衰减
+def attenuate_keywords(keywords):
+#加载json格式关键字到字典变量中
+    keywords_dict: dict = json.loads(keywords)
+#获取字典类型的关键字的所有key
+    keys = keywords_dict.keys()
+#循环key
+    for key in keys:
+#获取key模块对应的value
+        model_dict: dict = keywords_dict[key]
+#判断字典类型model_dict变量是否为空，若不为空则继续执行代码
+        if model_dict != {}:
+#把关键字word组合成list列表存放至model_keys变量中
+            model_keys = list(model_dict.keys())
+#循环model_keys
+            for model_key in model_keys:
+#把每个关键字word的权重乘以经验值0.7取小数点后2位数进行衰减计算，
+                value = round(model_dict[model_key] * 0.7, 2)
+#当权重小于1时，删除该关键字对应的键值对
+                if value &lt; 1:
+                    del model_dict[model_key]
+#当不小于1时，把计算的权重值赋给该关键字的value
+                else:
+                    model_dict[model_key] = value
+#函数返回json字符串格式的字典数据
+    return json.dumps(keywords_dict, ensure_ascii=False)
+
+# 字典合并
+def merge_dict(dict1: dict, dict2: dict):
+#如果新存放关键字的dict1和之前存放关键字的dict2都为空，则返回dict2
+    if dict1 == {} and dict2 == {}:
+        return dict2
+#如果新存放关键字的dict1为空，之前存放关键字的dict2不为空，则返回dict2
+    elif dict1 == {} and dict2 != {}:
+        return dict2
+#如果新存放关键字的dict1不为空，之前存放关键字的dict2为空，则把dict1中的数据存放到dict2中，并返回dict2
+    elif dict1 != {} and dict2 == {}:
+        for k, v in dict1.items():
+            dict2[k] = v
+        return dict2
+#如果新存放关键字的dict1和之前存放关键字的dict2都不为空，并且如果dict1和dict2中存在相同的关键字，则把关键字相同的权重value值相加并存到dict2相应的key中；如果关键字不相同，则把dict1中的键值对存放到dict2中；最终返回dict2，即为合并后的用户偏好关键字
+    elif dict1 != {} and dict2 != {}:
+        for k, v in dict1.items():
+            if k in dict2:
+                dict2[k] = round(dict2[k] + v, 2)
+            else:
+                dict2[k] = v
+        return dict2
+
+# 用户偏好关键字合并
+def merge_keywords(user_pref_df: pd.DataFrame, history_df: pd.DataFrame):
+#定义一个字典类型变量
+    new_user_pref = {}
+#对函数中传进来的第二个参数类型为DataFrame的变量进行循环
+    for index, row in history_df.iterrows():
+#获取字段为user_id的列上数据
+        user_id = row['user_id']
+#将字段为module_id的列数据转换为字符串
+        module_id = str(row['module_id'])
+#加载字段为keywords的列的json格式数据
+        keywords = json.loads(row['keywords'])
+#判断new_user_pref中中是否存在key为user_id的键值对，若存在则继续执行if中代码，否则执行else中代码，这里首次执行该函数new_user_pref为空值，故需执行else中代码
+        if user_id in new_user_pref:
+#将key为user_id的value值赋值给user_keys_dict
+            user_keys_dict = new_user_pref.get(user_id)
+#如果user_keys_dict中不存在key为module_id的键，则将module_id存至user_keys_dict中为键，对应的值为keywords
+            if module_id not in user_keys_dict:
+                user_keys_dict[module_id] = keywords
+#如果user_keys_dict中存在key为module_id的键，则执行else
+            else:
+#将user_keys_dict中key为module_id的键的value值赋值给字典类型变量model_dict
+                model_dict = user_keys_dict.get(module_id)
+#循环keywords，并在for循环中进行判断
+                for k, v in keywords.items():
+#如果k（k即为word关键字）已存在于model_dict中，只需把对应的权重v加到model_dict中key对应的value值上表示这个关键字的重要性（value越高越重要）
+                    if k in model_dict:
+                        model_dict[k] = round(model_dict[k] + v, 2)
+#如果k（k即为word关键字）不存在于model_dict中，则把v值赋值给model_dict[k]表示新加入的关键字
+                    else:
+                        model_dict[k] = v
+#不满足if中条件后执行else
+        else:
+#定义字典类型变量
+            user_keywords_model = {'1': {}, '2': {}, '3': {}, '4': {}, '5': {}, '6': {}, '7': {}, '8': {}, '9': {},
+                                   '10': {}, '11': {}, '12': {}, '13': {}, '14': {}, '15': {}, '16': {}, '17': {}}
+            # user_keys_dict_copy = user_keywords_model
+#给字典类型new_user_pref的key赋值为user_id,对应的value赋值为user_keywords_model
+            new_user_pref[user_id] = user_keywords_model
+#keywords赋值给user_keywords_model中对应的module_id
+            user_keywords_model[module_id] = keywords
+#循环已有用户的偏好
+    for index, row in user_pref_df.iterrows():
+#将用户id赋值给user_id
+        user_id = row['id']
+#将用户偏好pref_list赋值给user_pref_dict
+        user_pref_dict = row['pref_list']
+#将新用户的id即new_user_pref.keys()的值赋值给all_user_id
+        all_user_id = new_user_pref.keys()
+#判断新用户中是否存在之前就有偏好的用户
+        if user_id in all_user_id:
+#若存在，则把用户的新偏好赋值给user_new_pref_dict
+            user_new_pref_dict = new_user_pref[user_id]
+#循环用户偏好
+            for k, v in user_pref_dict.items():
+#把与用户之前相同模块(即k)的value赋值给new_v
+                new_v = user_new_pref_dict[k]
+#新关键字与之前关键字合并
+                merge_dict(new_v, v)
 </code></pre>
 <ul>
-<li><span style="color: #333333; font-size: 10.5pt">新建MAIN_NR的python文件</span></li>
+<li><span style="color: #333333; font-size: 10.5pt">新建MAIN\_NR的python文件</span></li>
 </ul>
-<pre><code>1.#! python3
-2.# -*- coding:utf-8 -*-
-3.
-4.#导入所需模块和函数，可用 as 关键字进行重命名
-5.import db_utils as dbu
-6.import keywords_utils as kw
-7.import datetime
-8.import numpy as np
-9.import pandas as pd
-10.import json
-11.from sklearn.feature_extraction.text import CountVectorizer
-12.from sklearn.metrics.pairwise import cosine_similarity
-13.pd.set_option('display.max_rows', 20)
-14.pd.set_option('display.max_columns', 20)
-15.pd.set_option('display.width', 1000)
-16.
-17.
-18.# 查询热点新闻
-19.def query_hot_news():
-20.#书写查询newsmodules表id字段的字符串
-21.    module_query = 'select id from newsmodules'
-22.#调用dbu模块的read_from_mysql函数进行读取数据库数据
-23.    module_df = dbu.read_from_mysql(module_query)
-24.#将读取的数据库newsmodules表的id字段数据转换成列表（[[1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12], [13], [14], [15], [16], [17]]）
-25.    module_id_list = module_df.values.tolist()
-26.#再对数据进行转换成所需列表（[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]）
-27.    module_id_list = np.array(module_id_list).flatten().tolist()
-28.#书写多表联查语句，查询新闻id，新闻对应module的id和用户访问量
-29.    new_module_query = 'select nls.news_id, ns.module_id, count(nls.user_id) as visits from newslogs nls, news ns where ' \
-30.                       'nls.news_id = ns.id group by nls.news_id, ns.module_id'
-31.#调用dbu模块的read_from_mysql函数进行读取数据库数据
-32.    hot_news_df = dbu.read_from_mysql(new_module_query)
-33.#定义字典类型变量
-34.    module_hot_news_dict = {}
-35.#循环module_id_list
-36.    for module_id in module_id_list: 
-37.#把hot_news_df的module_id字段中数据值等于module_id的行数据都赋值给module_hot_news_df
-38.        module_hot_news_df = hot_news_df[hot_news_df['module_id'] == module_id]
-39.#将module_hot_news_df的news_id字段值转换为列表类型并赋值给hot_news_ids
-40.        hot_news_ids = module_hot_news_df['news_id'].values.tolist()                   
-41.#判断hot_news_ids中是否为空，若为空，则pass
-42.        if len(hot_news_ids) == 0:
-43.            pass
-44.#若不为空，则将module_id_str为键，hot_news_ids为值，存至module_hot_news_dict字典中
-45.        else:
-46.#将module_id值转换为字符串
-47.            module_id_str = str(module_id)
-48.            module_hot_news_dict[module_id_str] = hot_news_ids
-49.#函数返回字典类型module_hot_news_dict
-50.    return module_hot_news_dict
-51.
-52.
-53.# 根据字典的value对字典进行排序
-54.def sort_dict_by_value(user_dict: dict):
-55.#调用字典类型的items方法来获取键值对
-56.    items = user_dict.items()
-57.#将键值对调换位置并赋值给backitems列表
-58.    backitems = [[v[1], v[0]] for v in items]
-59.#实际按v[1]即相似度系数排序，reverse=True为降序
-60.    backitems.sort(reverse=True)
-61.#函数返回值为backitems
-62.    return backitems
-63.
-64.
-65.# 根据用户的偏好为用户推荐可能喜欢的新闻
-66.# 根据用户的偏好为用户推荐可能喜欢的新闻
-67.def recommend(user_pref_df: dict, news_df: pd.DataFrame, visit_history:dict, hotnew_ids: dict):
-68.#定义字典类型变量rec_sql_list
-69.    rec_sql_list = []
-70.#将CountVectorizer特征数值计算类实例化
-71.    count_vec = CountVectorizer()
-72.#循环user_pref_df
-73.    for user_id, pref in user_pref_df.items():
-74.#循环pref
-75.        for module_id, keyword_dict in pref.items():
-76.#定义字典类型变量news_similar_score
-77.            news_similar_score = {}
-78.#如果keyword_dict为空及用户没有偏好关键字或用户id不存在于visit_history则表示用户第一次使用，故无法根据浏览历史进行推荐，则往下继续执行代码
-79.            if len(keyword_dict) == 0 or user_id not in visit_history:
-80.#如果hotnew_ids中存在module_id，往下继续执行代码
-81.                if module_id in hotnew_ids:
-82.#将热点新闻hotnew_ids中的新闻id存至keywords
-83.                    keywords = hotnew_ids[module_id]
-84.#循环keywords，通过sql插入语句将热点新闻推送给当前用户并存至recommendations表中
-85.                    for new_id in keywords:
-86.                        insert_sql = 'insert into recommendations (user_id, news_id, derive_time, derive_algorithm) values({0}, {1}, now(), 1)'.format(user_id, new_id)
-87.                        rec_sql_list.append(insert_sql)
-88.#如果hotnew_ids中不存在用户偏好的新闻module_id，则不进行推荐
-89.                else:
-90.                    pass
-91.#如果用户并非第一次访问，已有历史访问记录，则执行else中程序
-92.            else:
-93.#将历史浏览用户id赋值给user_new_ids
-94.                user_new_ids = visit_history[user_id]
-95.#将module_id转换为int类型赋值给module_id_int
-96.                module_id_int = int(module_id)
-97.#将news_df中满足id列不包含user_new_ids和module_id列等于module_id_int的所有数据赋值给user_module_news_df
-98.                user_module_news_df = news_df[(-news_df['id'].isin(user_new_ids)) &amp; (news_df['module_id'] == module_id_int)]
-99.                # user_module_news_df = user_news_df[user_news_df['module_id'] == module_id_int]
-100.#对keyword_dict.keys()即所有word进行按空格的合并操作
-101.                user_pref_module_keywords_str = ' '.join(keyword_dict.keys())
-102.#循环user_module_news_df中的数据
-103.                for index, row in user_module_news_df[['id', 'keywords']].iterrows():
-104.#将id列的值赋值给new_id
-105.                    new_id = row['id']
-106.#将keywords列的值加载成字典并赋值给user_keywords_dict
-107.                    user_keywords_dict = json.loads(row['keywords'])
-108.                    # user_module_keywords_list = user_keywords_dict.keys()
-109.#将user_keywords_dict的所有键按空格进行合并操作
-110.                    module_keywords_str = ' '.join(user_keywords_dict.keys())
-111.#使用CountVectorizer类的fit_transform方法对所有新闻（排除用户已浏览的新闻）和用户偏好新闻进行特征提取
-112.                    cv_fit = count_vec.fit_transform([module_keywords_str, user_pref_module_keywords_str])
-113.#使用cosine_similarity函数即余弦相似度进行特征的相似匹配度计算并提取相似系数赋值给similarity
-114.                    similarity = cosine_similarity(cv_fit.toarray())[0, 1]
-115.#以new_id为key，similarity为value，将数据存至news_similar_score字典类型中
-116.                    news_similar_score[new_id] = similarity
-117.#如果news_similar_score不为空，则继续往下执行程序
-118.            if len(news_similar_score) &gt; 0:
-119.#调用sort_dict_by_value函数按相似度大小降序进行排序并赋值给sort_list
-120.                sort_list = sort_dict_by_value(news_similar_score)
-121.#提取降序变量rec_id_list中的Top5
-122.                rec_id_list = sort_list[0: 5]
-123.#将相似度高的头5个新闻通过sql语句保存至recommendations表中
-124.                for kv in rec_id_list:
-125.                    insert_sql = 'insert into recommendations (user_id, news_id, derive_time, derive_algorithm) values({0}, {1}, now(), 1)'.format(user_id, kv[1])
-126.                    rec_sql_list.append(insert_sql)
-127.#函数返回结果为存有sql语句的list列表
-128.    return rec_sql_list
-129.
-130.
-131.# 新闻推荐的入口方法
-132.def main():
-133.    print('新闻推荐开始执行')
-134.# 更新浏览历史表(模拟用户最新访问记录)
-135.    dbu.update_history()
-136.
-137.# 加载数据库中所有没有提取关键词的新闻数据，并为这些新闻提取关键词
-138.    sql = 'select id, content, news_time, title, module_id, url, keywords from news where ' \
-139.          'content is not null and length(keywords)=0'
-140.    news_df = dbu.read_from_mysql(sqlStr=sql)
-141.#调用extract_keywords函数
-142.    news_df['keywords'] = news_df['content'].apply(kw.extract_keywords)
-143.    print('----------打印extract_keywords方法抽取的关键字列，同时验证extract_keywords方法的可行性----------')
-144.    print(news_df['keywords'])
-145.
-146.# 保存提取的关键词
-147.    id_keywords = news_df[['id', 'keywords']].values.tolist()
-148.    updatesqllist = []
-149.    for kv in id_keywords:
-150.        updatesqllist.append('update news set keywords='{0}' where id={1}'.format(kv[1], kv[0]))
-151.    dbu.update_to_mysql(updatesqllist)
-152.
-153.# 查询用户偏好关键词并做衰减
-154.    user_pref_sql = 'select id, pref_list, latest_log_time from users'
-155.    user_pref_df = dbu.read_from_mysql(user_pref_sql)
-156.#调用attenuate_keywords函数
-157.    user_pref_df['pref_list'] = user_pref_df['pref_list'].apply(kw.attenuate_keywords)
-158.    print('----------打印attenuate_keywords权重衰减后的列,同时验证attenuate_keywords方法的可行性----------')
-159.    print(user_pref_df['pref_list'])
-160.
-161.
-162.    today = datetime.date.today()
-163.    yestoday = today - datetime.timedelta(days=1)
-164.    yestoday_str = yestoday.strftime('%Y-%m-%d %H:%M:%S')
-165.    visit_new_history_sql = 'select nls.user_id, nls.news_id, ns.module_id, ns.keywords  from newslogs nls, news ns ' \
-166.                            'where nls.news_id = ns.id and nls.view_time &gt;= '{0}''.format(yestoday_str)
-167.    visit_history_df = dbu.read_from_mysql(visit_new_history_sql)
-168.#调用merge_keywords函数
-169.    kw.merge_keywords(user_pref_df, visit_history_df)
-170.    print('----------打印关键字合并后的偏好词，验证merge_keywords方法的可行性----------')
-171.    print(user_pref_df['pref_list'])
-172.
-173.    pref_sql_list = []
-174.    for index, row in user_pref_df.iterrows():
-175.        update_sql = 'update users set pref_list='{0}' where id={1}'.format(json.dumps(row['pref_list'], ensure_ascii=False), row['id'])
-176.        pref_sql_list.append(update_sql)
-177.    dbu.update_to_mysql(pref_sql_list)
-178.
-179.# 调用query_hot_news函数查询当前访问最多的新闻作为热点新闻
-180.    hotnew_ids_dict = query_hot_news()
-181.    print('----------打印热点新闻hotnew_ids_dict变量中存储的数据,验证query_hot_news方法的可行性----------')
-182.    print(hotnew_ids_dict)
-183.
-184.    # 为每个用户推荐新闻
-185.    query_news = 'select id, module_id, keywords from news where keywords is not null'
-186.    all_news_df = dbu.read_from_mysql(query_news)
-187.    query_history_news = 'select user_id, news_id from newslogs'
-188.    user_visit_history_df = dbu.read_from_mysql(query_history_news)
-189.    user_visit_history_dict = {}
-190.    for index, row in user_visit_history_df.iterrows():
-191.        user_id = row['user_id']
-192.        if user_id in user_visit_history_dict:
-193.            history_id_lst = user_visit_history_dict[user_id]
-194.            history_id_lst.append(row['news_id'])
-195.        else:
-196.            user_visit_history_dict[user_id] = [row['news_id']]
-197.
-198.    user_pref_dict = dict(user_pref_df[['id', 'pref_list']].values.tolist())
-199.#调用recommend方法进行用户新闻推荐
-200.    rec_sql_list = recommend(user_pref_dict, all_news_df, user_visit_history_dict, hotnew_ids_dict)
-201.    dbu.update_to_mysql(rec_sql_list)
-202.    print('---------------打印recommendations表中插入数据的sql语句，验证recommend方法的可行性')
-203.    print(rec_sql_list)
-204.    print('新闻推荐结束，请在recommendations表中查看推荐结果。')
-205.
-206.
-207.if __name__ == '__main__':
-208.    main()
+<pre><code>#! python3
+# -*- coding:utf-8 -*-
+
+#导入所需模块和函数，可用 as 关键字进行重命名
+import db_utils as dbu
+import keywords_utils as kw
+import datetime
+import numpy as np
+import pandas as pd
+import json
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+pd.set_option('display.max_rows', 20)
+pd.set_option('display.max_columns', 20)
+pd.set_option('display.width', 1000)
+
+# 查询热点新闻
+def query_hot_news():
+#书写查询newsmodules表id字段的字符串
+    module_query = 'select id from newsmodules'
+#调用dbu模块的read_from_mysql函数进行读取数据库数据
+    module_df = dbu.read_from_mysql(module_query)
+#将读取的数据库newsmodules表的id字段数据转换成列表（[[1], [2], [3], [4], [5], [6], [7], [8], [9], [10], [11], [12], [13], [14], [15], [16], [17]]）
+    module_id_list = module_df.values.tolist()
+#再对数据进行转换成所需列表（[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]）
+    module_id_list = np.array(module_id_list).flatten().tolist()
+#书写多表联查语句，查询新闻id，新闻对应module的id和用户访问量
+    new_module_query = 'select nls.news_id, ns.module_id, count(nls.user_id) as visits from newslogs nls, news ns where ' \
+                       'nls.news_id = ns.id group by nls.news_id, ns.module_id'
+#调用dbu模块的read_from_mysql函数进行读取数据库数据
+    hot_news_df = dbu.read_from_mysql(new_module_query)
+#定义字典类型变量
+    module_hot_news_dict = {}
+#循环module_id_list
+    for module_id in module_id_list: 
+#把hot_news_df的module_id字段中数据值等于module_id的行数据都赋值给module_hot_news_df
+        module_hot_news_df = hot_news_df[hot_news_df['module_id'] == module_id]
+#将module_hot_news_df的news_id字段值转换为列表类型并赋值给hot_news_ids
+        hot_news_ids = module_hot_news_df['news_id'].values.tolist()                   
+#判断hot_news_ids中是否为空，若为空，则pass
+        if len(hot_news_ids) == 0:
+            pass
+#若不为空，则将module_id_str为键，hot_news_ids为值，存至module_hot_news_dict字典中
+        else:
+#将module_id值转换为字符串
+            module_id_str = str(module_id)
+            module_hot_news_dict[module_id_str] = hot_news_ids
+#函数返回字典类型module_hot_news_dict
+    return module_hot_news_dict
+
+# 根据字典的value对字典进行排序
+def sort_dict_by_value(user_dict: dict):
+#调用字典类型的items方法来获取键值对
+    items = user_dict.items()
+#将键值对调换位置并赋值给backitems列表
+    backitems = [[v[1], v[0]] for v in items]
+#实际按v[1]即相似度系数排序，reverse=True为降序
+    backitems.sort(reverse=True)
+#函数返回值为backitems
+    return backitems
+
+# 根据用户的偏好为用户推荐可能喜欢的新闻
+# 根据用户的偏好为用户推荐可能喜欢的新闻
+def recommend(user_pref_df: dict, news_df: pd.DataFrame, visit_history:dict, hotnew_ids: dict):
+#定义字典类型变量rec_sql_list
+    rec_sql_list = []
+#将CountVectorizer特征数值计算类实例化
+    count_vec = CountVectorizer()
+#循环user_pref_df
+    for user_id, pref in user_pref_df.items():
+#循环pref
+        for module_id, keyword_dict in pref.items():
+#定义字典类型变量news_similar_score
+            news_similar_score = {}
+#如果keyword_dict为空及用户没有偏好关键字或用户id不存在于visit_history则表示用户第一次使用，故无法根据浏览历史进行推荐，则往下继续执行代码
+            if len(keyword_dict) == 0 or user_id not in visit_history:
+#如果hotnew_ids中存在module_id，往下继续执行代码
+                if module_id in hotnew_ids:
+#将热点新闻hotnew_ids中的新闻id存至keywords
+                    keywords = hotnew_ids[module_id]
+#循环keywords，通过sql插入语句将热点新闻推送给当前用户并存至recommendations表中
+                    for new_id in keywords:
+                        insert_sql = 'insert into recommendations (user_id, news_id, derive_time, derive_algorithm) values({0}, {1}, now(), 1)'.format(user_id, new_id)
+                        rec_sql_list.append(insert_sql)
+#如果hotnew_ids中不存在用户偏好的新闻module_id，则不进行推荐
+                else:
+                    pass
+#如果用户并非第一次访问，已有历史访问记录，则执行else中程序
+            else:
+#将历史浏览用户id赋值给user_new_ids
+                user_new_ids = visit_history[user_id]
+#将module_id转换为int类型赋值给module_id_int
+                module_id_int = int(module_id)
+#将news_df中满足id列不包含user_new_ids和module_id列等于module_id_int的所有数据赋值给user_module_news_df
+                user_module_news_df = news_df[(-news_df['id'].isin(user_new_ids)) &amp; (news_df['module_id'] == module_id_int)]
+                # user_module_news_df = user_news_df[user_news_df['module_id'] == module_id_int]
+#对keyword_dict.keys()即所有word进行按空格的合并操作
+                user_pref_module_keywords_str = ' '.join(keyword_dict.keys())
+#循环user_module_news_df中的数据
+                for index, row in user_module_news_df[['id', 'keywords']].iterrows():
+#将id列的值赋值给new_id
+                    new_id = row['id']
+#将keywords列的值加载成字典并赋值给user_keywords_dict
+                    user_keywords_dict = json.loads(row['keywords'])
+                    # user_module_keywords_list = user_keywords_dict.keys()
+#将user_keywords_dict的所有键按空格进行合并操作
+                    module_keywords_str = ' '.join(user_keywords_dict.keys())
+#使用CountVectorizer类的fit_transform方法对所有新闻（排除用户已浏览的新闻）和用户偏好新闻进行特征提取
+                    cv_fit = count_vec.fit_transform([module_keywords_str, user_pref_module_keywords_str])
+#使用cosine_similarity函数即余弦相似度进行特征的相似匹配度计算并提取相似系数赋值给similarity
+                    similarity = cosine_similarity(cv_fit.toarray())[0, 1]
+#以new_id为key，similarity为value，将数据存至news_similar_score字典类型中
+                    news_similar_score[new_id] = similarity
+#如果news_similar_score不为空，则继续往下执行程序
+            if len(news_similar_score) &gt; 0:
+#调用sort_dict_by_value函数按相似度大小降序进行排序并赋值给sort_list
+                sort_list = sort_dict_by_value(news_similar_score)
+#提取降序变量rec_id_list中的Top5
+                rec_id_list = sort_list[0: 5]
+#将相似度高的头5个新闻通过sql语句保存至recommendations表中
+                for kv in rec_id_list:
+                    insert_sql = 'insert into recommendations (user_id, news_id, derive_time, derive_algorithm) values({0}, {1}, now(), 1)'.format(user_id, kv[1])
+                    rec_sql_list.append(insert_sql)
+#函数返回结果为存有sql语句的list列表
+    return rec_sql_list
+
+# 新闻推荐的入口方法
+def main():
+    print('新闻推荐开始执行')
+# 更新浏览历史表(模拟用户最新访问记录)
+    dbu.update_history()
+
+# 加载数据库中所有没有提取关键词的新闻数据，并为这些新闻提取关键词
+    sql = 'select id, content, news_time, title, module_id, url, keywords from news where ' \
+          'content is not null and length(keywords)=0'
+    news_df = dbu.read_from_mysql(sqlStr=sql)
+#调用extract_keywords函数
+    news_df['keywords'] = news_df['content'].apply(kw.extract_keywords)
+    print('----------打印extract_keywords方法抽取的关键字列，同时验证extract_keywords方法的可行性----------')
+    print(news_df['keywords'])
+
+# 保存提取的关键词
+    id_keywords = news_df[['id', 'keywords']].values.tolist()
+    updatesqllist = []
+    for kv in id_keywords:
+        updatesqllist.append('update news set keywords='{0}' where id={1}'.format(kv[1], kv[0]))
+    dbu.update_to_mysql(updatesqllist)
+
+# 查询用户偏好关键词并做衰减
+    user_pref_sql = 'select id, pref_list, latest_log_time from users'
+    user_pref_df = dbu.read_from_mysql(user_pref_sql)
+#调用attenuate_keywords函数
+    user_pref_df['pref_list'] = user_pref_df['pref_list'].apply(kw.attenuate_keywords)
+    print('----------打印attenuate_keywords权重衰减后的列,同时验证attenuate_keywords方法的可行性----------')
+    print(user_pref_df['pref_list'])
+
+    today = datetime.date.today()
+    yestoday = today - datetime.timedelta(days=1)
+    yestoday_str = yestoday.strftime('%Y-%m-%d %H:%M:%S')
+    visit_new_history_sql = 'select nls.user_id, nls.news_id, ns.module_id, ns.keywords  from newslogs nls, news ns ' \
+                            'where nls.news_id = ns.id and nls.view_time &gt;= '{0}''.format(yestoday_str)
+    visit_history_df = dbu.read_from_mysql(visit_new_history_sql)
+#调用merge_keywords函数
+    kw.merge_keywords(user_pref_df, visit_history_df)
+    print('----------打印关键字合并后的偏好词，验证merge_keywords方法的可行性----------')
+    print(user_pref_df['pref_list'])
+
+    pref_sql_list = []
+    for index, row in user_pref_df.iterrows():
+        update_sql = 'update users set pref_list='{0}' where id={1}'.format(json.dumps(row['pref_list'], ensure_ascii=False), row['id'])
+        pref_sql_list.append(update_sql)
+    dbu.update_to_mysql(pref_sql_list)
+
+# 调用query_hot_news函数查询当前访问最多的新闻作为热点新闻
+    hotnew_ids_dict = query_hot_news()
+    print('----------打印热点新闻hotnew_ids_dict变量中存储的数据,验证query_hot_news方法的可行性----------')
+    print(hotnew_ids_dict)
+
+    # 为每个用户推荐新闻
+    query_news = 'select id, module_id, keywords from news where keywords is not null'
+    all_news_df = dbu.read_from_mysql(query_news)
+    query_history_news = 'select user_id, news_id from newslogs'
+    user_visit_history_df = dbu.read_from_mysql(query_history_news)
+    user_visit_history_dict = {}
+    for index, row in user_visit_history_df.iterrows():
+        user_id = row['user_id']
+        if user_id in user_visit_history_dict:
+            history_id_lst = user_visit_history_dict[user_id]
+            history_id_lst.append(row['news_id'])
+        else:
+            user_visit_history_dict[user_id] = [row['news_id']]
+
+    user_pref_dict = dict(user_pref_df[['id', 'pref_list']].values.tolist())
+#调用recommend方法进行用户新闻推荐
+    rec_sql_list = recommend(user_pref_dict, all_news_df, user_visit_history_dict, hotnew_ids_dict)
+    dbu.update_to_mysql(rec_sql_list)
+    print('---------------打印recommendations表中插入数据的sql语句，验证recommend方法的可行性')
+    print(rec_sql_list)
+    print('新闻推荐结束，请在recommendations表中查看推荐结果。')
+
+if __name__ == '__main__':
+    main()
 </code></pre>
 <ul>
-<li><span style="color: #333333; font-size: 10.5pt">运行MAIN_NR</span></li>
+<li><span style="color: #333333; font-size: 10.5pt">运行MAIN\_NR</span></li>
 <li><span style="color: #333333; font-size: 10.5pt">查看最终推荐结果</span></li>
 </ul>
 <pre><code>select * from recommendations limit 10;
@@ -1047,227 +1028,225 @@ select * from newslogs;
 <hr />
 <h3 id="任务三flask-web-可视化"><strong>任务三：Flask Web 可视化</strong></h3>
 <ul>
-<li><span style="color: #333333; font-size: 10.5pt">创建名称为recommendation_flask的Flask项目</span></li>
-<li><span style="color: #333333; font-size: 10.5pt">创建一个名称为db_util的python文件</span></li>
+<li><span style="color: #333333; font-size: 10.5pt">创建名称为recommendation\_flask的Flask项目</span></li>
+<li><span style="color: #333333; font-size: 10.5pt">创建一个名称为db\_util的python文件</span></li>
 </ul>
-<pre><code>1.#!/usr/bin/python3.5
-2.# -*- coding:utf-8 -*-
-3.
-4.#导入所需模块
-5.import pymysql
-6.import pandas as pd
-7.
-8.#使用pymysql模块的connect函数连接mysql数据库
-9.def connect():
-10.    db = pymysql.connect('localhost','root','123456','simple')
-11.    return db
-12.
-13.#使用用户id查询想查询的表字段（可传入多个表字段）
-14.def selectall(id,*args):
-15.#对传入的多个表字段进行分割
-16.    values = ','.join(args)
-17.    db = connect()
-18.#书写sql查询语句
-19.    sql = '''SELECT %s FROM users u LEFT JOIN recommendations r ON u.id = r.user_id LEFT JOIN news nw ON r.news_id = nw.id WHERE u.id = %d ;''' % (values,id)
-20.#使用pandas模块的read_sql函数进行数据库的查询，返回结果为dataframe类型
-21.    result_df = pd.read_sql(sql=sql,con=db)
-22.#关闭数据库连接
-23.    db.close()
-24.#函数返回值
-25.    return result_df
-26.
-27.#根据传入的新闻id进行所需字段查询
-28.def select_title(str):
-29.    db = connect()
-30.#书写sql查询语句
-31.    sql = 'select content,keywords from news where id = '%s';' % (str)
-32.#使用pandas模块的read_sql函数进行数据库的查询，返回结果为dataframe类型
-33.    data_df = pd.read_sql(sql=sql, con=db)
-34.#关闭数据库连接
-35.    db.close()
-36.#函数返回值
-37.    return data_df
-38.
-39.#根据模块id查询模块名称
-40.def select_module(id):
-41.    db = connect()
-42.#书写sql查询语句
-43.    sql = 'select name from newsmodules where id = '%s';' % (id)
-44.#定义数据库游标
-45.    cur = db.cursor()
-46.#使用游标进行sql查询
-47.    cur.execute(sql)
-48.#获取查询结果
-49.    name = cur.fetchall()
-50.#提交查询
-51.    db.commit()
-52.#关闭连接
-53.    db.close()
-54.#函数返回数据
-55.    return name
+<pre><code>#!/usr/bin/python3.5
+# -*- coding:utf-8 -*-
+
+#导入所需模块
+import pymysql
+import pandas as pd
+
+#使用pymysql模块的connect函数连接mysql数据库
+def connect():
+    db = pymysql.connect('localhost','root','123456','simple')
+    return db
+
+#使用用户id查询想查询的表字段（可传入多个表字段）
+def selectall(id,*args):
+#对传入的多个表字段进行分割
+    values = ','.join(args)
+    db = connect()
+#书写sql查询语句
+    sql = '''SELECT %s FROM users u LEFT JOIN recommendations r ON u.id = r.user_id LEFT JOIN news nw ON r.news_id = nw.id WHERE u.id = %d ;''' % (values,id)
+#使用pandas模块的read_sql函数进行数据库的查询，返回结果为dataframe类型
+    result_df = pd.read_sql(sql=sql,con=db)
+#关闭数据库连接
+    db.close()
+#函数返回值
+    return result_df
+
+#根据传入的新闻id进行所需字段查询
+def select_title(str):
+    db = connect()
+#书写sql查询语句
+    sql = 'select content,keywords from news where id = '%s';' % (str)
+#使用pandas模块的read_sql函数进行数据库的查询，返回结果为dataframe类型
+    data_df = pd.read_sql(sql=sql, con=db)
+#关闭数据库连接
+    db.close()
+#函数返回值
+    return data_df
+
+#根据模块id查询模块名称
+def select_module(id):
+    db = connect()
+#书写sql查询语句
+    sql = 'select name from newsmodules where id = '%s';' % (id)
+#定义数据库游标
+    cur = db.cursor()
+#使用游标进行sql查询
+    cur.execute(sql)
+#获取查询结果
+    name = cur.fetchall()
+#提交查询
+    db.commit()
+#关闭连接
+    db.close()
+#函数返回数据
+    return name
 </code></pre>
 <ul>
 <li><span style="color: #333333; font-size: 10.5pt">创建名称为service的python文件</span></li>
 </ul>
-<pre><code>1.#!/usr/bin/python3
-2.# -*-coding:utf-8-*-
-3.
-4.#导入所需模块
-5.import app.db_util as adb
-6.import json
-7.
-8.#对输入参数进行判断以进行不同的操作
-9.def selectid(id,str,newid=None):
-10.#如果第三个参数不存在，则继续往下执行代码，如果存在，则执行对应的else中的代码
-11.    if newid == None:
-12.#判断第二个参数的值，如果满足条件则继续往下执行代码
-13.        if str == 'nw.title' or str == 'nw.content':
-14.#调用adb模块的selectall方法，并将结果赋值给data_df
-15.            data_df = adb.selectall(id, str)
-16.#函数返回data_df数据
-17.            return data_df
-18.#如果第二个参数不满足上述条件，则执行else中语句
-19.        else:
-20.#调用adb模块的selectall方法，并将结果赋值给result_df
-21.            result_df = adb.selectall(id, str)
-22.#调用此模块中的json_dict函数将result_d结果转换为字典类型
-23.            data_dict = result_df[str.split('.')[1]].apply(json_dict)
-24.#返回data_dict的第一个值
-25.            return data_dict[0]
-26.#如果第三个参数存在，则执行以下语句
-27.    else:
-28.#调用adb模块的selectall方法，并将结果赋值给data_df
-29.        data_df = adb.selectall(id,str,newid)
-30.#函数返回data_df
-31.        return data_df
-32.
-33.#使用json模块的loads函数将字符串转换为字典类型并将结果作为函数的返回值
-34.def json_dict(str):
-35.    data_dict = json.loads(str)
-36.    return data_dict
-37.
-38.#调用adb模块的select_title方法，并将结果赋值给result_df_title并作为函数的返回值
-39.def select_title_ser(str):
-40.    result_df_title = adb.select_title(str)
-41.    return result_df_title
-42.
-43.#调用adb模块的select_module方法，并将结果赋值给module_name并作为函数的返回值
-44.def select_module_ser(id):
-45.    module_name = adb.select_module(id)
-46.    return module_name
+<pre><code>#!/usr/bin/python3
+# -*-coding:utf-8-*-
+
+#导入所需模块
+import app.db_util as adb
+import json
+
+#对输入参数进行判断以进行不同的操作
+def selectid(id,str,newid=None):
+#如果第三个参数不存在，则继续往下执行代码，如果存在，则执行对应的else中的代码
+    if newid == None:
+#判断第二个参数的值，如果满足条件则继续往下执行代码
+        if str == 'nw.title' or str == 'nw.content':
+#调用adb模块的selectall方法，并将结果赋值给data_df
+            data_df = adb.selectall(id, str)
+#函数返回data_df数据
+            return data_df
+#如果第二个参数不满足上述条件，则执行else中语句
+        else:
+#调用adb模块的selectall方法，并将结果赋值给result_df
+            result_df = adb.selectall(id, str)
+#调用此模块中的json_dict函数将result_d结果转换为字典类型
+            data_dict = result_df[str.split('.')[1]].apply(json_dict)
+#返回data_dict的第一个值
+            return data_dict[0]
+#如果第三个参数存在，则执行以下语句
+    else:
+#调用adb模块的selectall方法，并将结果赋值给data_df
+        data_df = adb.selectall(id,str,newid)
+#函数返回data_df
+        return data_df
+
+#使用json模块的loads函数将字符串转换为字典类型并将结果作为函数的返回值
+def json_dict(str):
+    data_dict = json.loads(str)
+    return data_dict
+
+#调用adb模块的select_title方法，并将结果赋值给result_df_title并作为函数的返回值
+def select_title_ser(str):
+    result_df_title = adb.select_title(str)
+    return result_df_title
+
+#调用adb模块的select_module方法，并将结果赋值给module_name并作为函数的返回值
+def select_module_ser(id):
+    module_name = adb.select_module(id)
+    return module_name
 </code></pre>
 <ul>
 <li><span style="color: #333333; font-size: 10.5pt">创建名称为test的测试模块</span></li>
 </ul>
-<pre><code>1.#导入所需模块类型
-2.import app.service as ser
-3.
-4.
-5.if __name__ == '__main__':
-6.#调用selectid函数输入用户id为2，数据库字段为u.pref_list的参数并打印结果
-7.    service1 = ser.selectid(2,'u.pref_list')
-8.    print('-----打印service1-----')
-9.    print(service1)
-10.#调用selectid函数输入用户id为2，数据库字段为nw.title和nw.id的参数并打印结果
-11.    service2 = ser.selectid(2,'nw.title','nw.id')
-12.    print('-----打印service2-----')
-13.    print(service2)
-14.#调用selectid函数输入用户id为2，数据库字段为nw.content的参数并打印结果
-15.    service3 = ser.selectid(2,'nw.content')
-16.    print('-----打印service3-----')
-17.    print(service3)
-18.#调用select_title_ser函数输入新闻id为27的参数并打印结果
-19.    service4 = ser.select_title_ser('27')
-20.    print('-----打印service4-----')
-21.    print(service4)
-22.#调用select_module_ser函数输入模块id为6的参数并打印结果
-23.    service5 = ser.select_module_ser(6)
-24.    print('-----打印service5-----')
-25.    print(service5)
+<pre><code>#导入所需模块类型
+import app.service as ser
+
+if __name__ == '__main__':
+#调用selectid函数输入用户id为2，数据库字段为u.pref_list的参数并打印结果
+    service1 = ser.selectid(2,'u.pref_list')
+    print('-----打印service1-----')
+    print(service1)
+#调用selectid函数输入用户id为2，数据库字段为nw.title和nw.id的参数并打印结果
+    service2 = ser.selectid(2,'nw.title','nw.id')
+    print('-----打印service2-----')
+    print(service2)
+#调用selectid函数输入用户id为2，数据库字段为nw.content的参数并打印结果
+    service3 = ser.selectid(2,'nw.content')
+    print('-----打印service3-----')
+    print(service3)
+#调用select_title_ser函数输入新闻id为27的参数并打印结果
+    service4 = ser.select_title_ser('27')
+    print('-----打印service4-----')
+    print(service4)
+#调用select_module_ser函数输入模块id为6的参数并打印结果
+    service5 = ser.select_module_ser(6)
+    print('-----打印service5-----')
+    print(service5)
 </code></pre>
 <ul>
 <li><span style="color: #333333; font-size: 10.5pt">创建名称为controller的python文件</span></li>
 </ul>
-<pre><code>1.#导入所需模块
-2.from flask import Flask,render_template,request,jsonify
-3.from app.service import selectid
-4.from app.service import select_title_ser
-5.from app.service import select_module_ser
-6.import json
-7.
-8.#定义flask框架变量
-9.app = Flask(__name__)
-10.
-11.#flask的路由方式
-12.@app.route('/selectid',methods=['GET'])
-13.#定义一个函数
-14.def selectids():
-15.#获取前端传送的参数并转换为int类型
-16.    userid = int(request.args.get('userid'))
-17.#调用service模块的selectid函数进行相应值的查询及赋值
-18.    title = selectid(userid,'nw.title','nw.id')
-19.    pref_list = selectid(userid,'u.pref_list')
-20.    content = selectid(userid,'nw.content').values
-21.    keywords = selectid(userid,'nw.keywords')
-22.#定义一个变量名为list_all的列表
-23.    list_all = []
-24.#for循环pref_list中数据
-25.    for k, v in pref_list.items():
-26.#定义一个变量名为list_model的列表
-27.        list_model = []
-28.#判断v的值是否存在，如果存在则继续往下执行代码
-29.        if v != {}:
-30.#定义一个值为1的变量
-31.            count = 1
-32.#for循环v的值
-33.            for k1, v1 in v.items():
-34.#定义一个变量名为list_news的列表
-35.                list_news = []
-36.#把count、v1、k1以及module_name[0][0]这些值存至list_news列表中
-37.                list_news.append(count)
-38.                list_news.append(v1)
-39.                list_news.append(k1)
-40.#调用service模块的select_module_ser函数获取含有模块名称的列表并赋值给module_name
-41.                module_name = select_module_ser(k)
-42.                list_news.append(module_name[0][0])
-43.                count = count + 1
-44.#将list_news的值存放至list_model
-45.                list_model.append(list_news)
-46.#将list_model的值存放至list_all
-47.            list_all.append(list_model)
-48.#函数经渲染返回至user.html页面，并将上述的多个变量也一并返回user.html页面中
-49.    return render_template('user.html',list_all=list_all,title=title,pref_list=pref_list,content=content,keywords=keywords)
-50.
-51.#flask的路由方式
-52.@app.route('/select_title',methods=['GET'])
-53.#定义一个函数
-54.def select_title_sers():
-55.#获取前端传送的参数
-56.    newid = request.args.get('newid')
-57.#调用service模块的select_title_ser函数
-58.    data_df_title = select_title_ser(newid)
-59.#将keywords字段的饿数据转换为字典类型并赋值给keywords_dict
-60.    keywords_dict = json.loads(data_df_title['keywords'][0])
-61.#定义一个名称为list_keywords的列表
-62.    list_keywords = []
-63.#for循环keywords_dict的值
-64.    for k, v in keywords_dict.items():
-65.#定义一个名称为list_keyword的列表
-66.        list_keyword = []
-67.#将v,k的值按顺序存放至list_keyword
-68.        list_keyword.append(v)
-69.        list_keyword.append(k)
-70.#将list_keyword存放至list_keywords
-71.        list_keywords.append(list_keyword)
-72.#函数经渲染返回至user.html页面，并将上述的多个变量也一并返回user.html页面中
-73.    return render_template('news.html',data_df_title=data_df_title,keywords_dict=keywords_dict)
-74.
-75.
-76.if __name__ == '__main__':
-77.#运行flask框架
-78.    app.run(debug=True)
+<pre><code>#导入所需模块
+from flask import Flask,render_template,request,jsonify
+from app.service import selectid
+from app.service import select_title_ser
+from app.service import select_module_ser
+import json
+
+#定义flask框架变量
+app = Flask(__name__)
+
+#flask的路由方式
+@app.route('/selectid',methods=['GET'])
+#定义一个函数
+def selectids():
+#获取前端传送的参数并转换为int类型
+    userid = int(request.args.get('userid'))
+#调用service模块的selectid函数进行相应值的查询及赋值
+    title = selectid(userid,'nw.title','nw.id')
+    pref_list = selectid(userid,'u.pref_list')
+    content = selectid(userid,'nw.content').values
+    keywords = selectid(userid,'nw.keywords')
+#定义一个变量名为list_all的列表
+    list_all = []
+#for循环pref_list中数据
+    for k, v in pref_list.items():
+#定义一个变量名为list_model的列表
+        list_model = []
+#判断v的值是否存在，如果存在则继续往下执行代码
+        if v != {}:
+#定义一个值为1的变量
+            count = 1
+#for循环v的值
+            for k1, v1 in v.items():
+#定义一个变量名为list_news的列表
+                list_news = []
+#把count、v1、k1以及module_name[0][0]这些值存至list_news列表中
+                list_news.append(count)
+                list_news.append(v1)
+                list_news.append(k1)
+#调用service模块的select_module_ser函数获取含有模块名称的列表并赋值给module_name
+                module_name = select_module_ser(k)
+                list_news.append(module_name[0][0])
+                count = count + 1
+#将list_news的值存放至list_model
+                list_model.append(list_news)
+#将list_model的值存放至list_all
+            list_all.append(list_model)
+#函数经渲染返回至user.html页面，并将上述的多个变量也一并返回user.html页面中
+    return render_template('user.html',list_all=list_all,title=title,pref_list=pref_list,content=content,keywords=keywords)
+
+#flask的路由方式
+@app.route('/select_title',methods=['GET'])
+#定义一个函数
+def select_title_sers():
+#获取前端传送的参数
+    newid = request.args.get('newid')
+#调用service模块的select_title_ser函数
+    data_df_title = select_title_ser(newid)
+#将keywords字段的饿数据转换为字典类型并赋值给keywords_dict
+    keywords_dict = json.loads(data_df_title['keywords'][0])
+#定义一个名称为list_keywords的列表
+    list_keywords = []
+#for循环keywords_dict的值
+    for k, v in keywords_dict.items():
+#定义一个名称为list_keyword的列表
+        list_keyword = []
+#将v,k的值按顺序存放至list_keyword
+        list_keyword.append(v)
+        list_keyword.append(k)
+#将list_keyword存放至list_keywords
+        list_keywords.append(list_keyword)
+#函数经渲染返回至user.html页面，并将上述的多个变量也一并返回user.html页面中
+    return render_template('news.html',data_df_title=data_df_title,keywords_dict=keywords_dict)
+
+if __name__ == '__main__':
+#运行flask框架
+    app.run(debug=True)
 </code></pre>
-<p><span style="color: #333333; font-size: 10.5pt">打开浏览器输入<a href="127.0.0.1:5000/selectid?userid=2">127.0.0.1:5000/selectid?userid=2</a></span></p>
+<p><span style="color: #333333; font-size: 10.5pt">打开浏览器输入[127.0.0.1:5000/selectid?userid=2](127.0.0.1:5000/selectid?userid=2)</span></p>
 
             </div>
 
